@@ -150,6 +150,8 @@ contract SignatureMerkleDrop128 is ISignatureMerkleDrop128, Ownable {
      * @return index The calculated index of the leaf in the Merkle tree
      */
     function _verifyAsm(bytes calldata proof, bytes16 root, bytes16 leaf) private view returns (bool valid, uint256 index) {
+        // A truncated last node would be completed by calldata padding while shifting the index by one level.
+        if (proof.length % 16 != 0) return (false, 0);
         /// @solidity memory-safe-assembly
         assembly {  // solhint-disable-line no-inline-assembly
             let ptr := proof.offset
